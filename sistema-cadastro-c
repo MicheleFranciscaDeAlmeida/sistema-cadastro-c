@@ -1,0 +1,133 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_USUARIOS 100
+
+// Struct para usuário
+typedef struct {
+    char nome[50];
+    int idade;
+} Usuario;
+
+// Funções
+void cadastrarUsuario(Usuario usuarios[], int *total);
+void listarUsuarios(Usuario usuarios[], int total);
+void buscarUsuario(Usuario usuarios[], int total);
+void removerUsuario(Usuario usuarios[], int *total);
+
+int main() {
+    Usuario usuarios[MAX_USUARIOS];
+    int totalUsuarios = 0;
+    int opcao;
+
+    do {
+        printf("\n=== Sistema de Cadastro ===\n");
+        printf("1 - Cadastrar usuário\n");
+        printf("2 - Listar usuários\n");
+        printf("3 - Buscar usuário\n");
+        printf("4 - Remover usuário\n");
+        printf("5 - Sair\n");
+        printf("Escolha uma opção: ");
+        scanf("%d", &opcao);
+        getchar(); // Limpar buffer
+
+        switch(opcao) {
+            case 1:
+                cadastrarUsuario(usuarios, &totalUsuarios);
+                break;
+            case 2:
+                listarUsuarios(usuarios, totalUsuarios);
+                break;
+            case 3:
+                buscarUsuario(usuarios, totalUsuarios);
+                break;
+            case 4:
+                removerUsuario(usuarios, &totalUsuarios);
+                break;
+            case 5:
+                printf("Saindo...\n");
+                break;
+            default:
+                printf("Opção inválida!\n");
+        }
+
+    } while(opcao != 5);
+
+    return 0;
+}
+
+// Implementação das funções
+
+void cadastrarUsuario(Usuario usuarios[], int *total) {
+    if (*total >= MAX_USUARIOS) {
+        printf("Limite de usuários atingido!\n");
+        return;
+    }
+    printf("Nome: ");
+    fgets(usuarios[*total].nome, 50, stdin);
+    usuarios[*total].nome[strcspn(usuarios[*total].nome, "\n")] = '\0'; // remove \n
+
+    printf("Idade: ");
+    scanf("%d", &usuarios[*total].idade);
+    getchar(); // limpar buffer
+
+    (*total)++;
+    printf("Usuário cadastrado com sucesso!\n");
+}
+
+void listarUsuarios(Usuario usuarios[], int total) {
+    if (total == 0) {
+        printf("Nenhum usuário cadastrado.\n");
+        return;
+    }
+
+    printf("\n--- Lista de Usuários ---\n");
+    for (int i = 0; i < total; i++) {
+        printf("Usuário %d: %s, %d anos\n", i+1, usuarios[i].nome, usuarios[i].idade);
+    }
+}
+
+void buscarUsuario(Usuario usuarios[], int total) {
+    if (total == 0) {
+        printf("Nenhum usuário cadastrado.\n");
+        return;
+    }
+
+    char nomeBusca[50];
+    printf("Digite o nome do usuário: ");
+    fgets(nomeBusca, 50, stdin);
+    nomeBusca[strcspn(nomeBusca, "\n")] = '\0';
+
+    for (int i = 0; i < total; i++) {
+        if (strcmp(usuarios[i].nome, nomeBusca) == 0) {
+            printf("Usuário encontrado: %s, %d anos\n", usuarios[i].nome, usuarios[i].idade);
+            return;
+        }
+    }
+    printf("Usuário não encontrado.\n");
+}
+
+void removerUsuario(Usuario usuarios[], int *total) {
+    if (*total == 0) {
+        printf("Nenhum usuário cadastrado.\n");
+        return;
+    }
+
+    char nomeRemover[50];
+    printf("Digite o nome do usuário para remover: ");
+    fgets(nomeRemover, 50, stdin);
+    nomeRemover[strcspn(nomeRemover, "\n")] = '\0';
+
+    for (int i = 0; i < *total; i++) {
+        if (strcmp(usuarios[i].nome, nomeRemover) == 0) {
+            // Shift left
+            for (int j = i; j < *total - 1; j++) {
+                usuarios[j] = usuarios[j + 1];
+            }
+            (*total)--;
+            printf("Usuário removido com sucesso!\n");
+            return;
+        }
+    }
+    printf("Usuário não encontrado.\n");
+}
